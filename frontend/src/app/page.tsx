@@ -5,6 +5,7 @@ import { Card, StatCard, AQICard, LoadingCard } from "@/components/ui/Card";
 import { AQITrendChart, ChartSkeleton } from "@/components/charts/Charts";
 import { CitySearchModal } from "@/components/ui/CitySearchModal";
 import { dataApi, getAQIColor, getAQIBucket, LiveCityAQI } from "@/lib/api";
+import HealthDashboard from "@/components/health/HealthDashboard";
 
 interface CityData {
   city: string;
@@ -29,6 +30,7 @@ export default function Dashboard() {
   const [dataStatus, setDataStatus] = useState<"live" | "fallback" | "error">("live");
   const [selectedCity, setSelectedCity] = useState<string>("All Cities");
   const [lastUpdate, setLastUpdate] = useState<string>("");
+
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
 
@@ -230,6 +232,11 @@ export default function Dashboard() {
               />
             </>
           )}
+        </div>
+
+        {/* Health Dashboard - Personalized Risk Assessment */}
+        <div className="mb-10 animate-fade-in">
+          <HealthDashboard />
         </div>
 
         {/* Main Content Grid */}

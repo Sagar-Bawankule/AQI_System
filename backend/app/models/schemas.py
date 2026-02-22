@@ -33,6 +33,16 @@ class UserRole(str, Enum):
 
 # ============== User Models ==============
 
+class HealthCondition(str, Enum):
+    NONE = "None"
+    ASTHMA = "Asthma"
+    HEART_DISEASE = "Heart Disease"
+    LUNG_ISSUES = "Lung Issues"
+    DIABETES = "Diabetes"
+    COPD = "COPD"
+    BRONCHITIS = "Bronchitis"
+
+
 class UserBase(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
     email: EmailStr
@@ -42,12 +52,22 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     password: str = Field(..., min_length=6)
     role: UserRole = UserRole.USER
+    # Health-aware parameters
+    location: Optional[str] = Field(None, description="City/Area/Pincode")
+    age: Optional[int] = Field(None, ge=1, le=120, description="User's age")
+    health_conditions: Optional[List[HealthCondition]] = Field(default_factory=lambda: [HealthCondition.NONE], description="List of health conditions")
+    is_smoker: Optional[bool] = Field(False, description="Smoking status")
 
 
 class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
     full_name: Optional[str] = None
     is_active: Optional[bool] = None
+    # Health-aware parameters
+    location: Optional[str] = None
+    age: Optional[int] = Field(None, ge=1, le=120)
+    health_conditions: Optional[List[HealthCondition]] = None
+    is_smoker: Optional[bool] = None
 
 
 class UserResponse(UserBase):
@@ -55,9 +75,31 @@ class UserResponse(UserBase):
     role: UserRole
     is_active: bool
     created_at: datetime
+    # Health parameters
+    location: Optional[str] = None
+    age: Optional[int] = None
+    health_conditions: Optional[List[HealthCondition]] = None
+    is_smoker: Optional[bool] = None
 
     class Config:
         from_attributes = True
+
+
+class HealthRiskRequest(BaseModel):
+    user_id: Optional[str] = None
+    location: str
+    age: Optional[int] = None
+    health_conditions: Optional[List[HealthCondition]] = None
+    is_smoker: Optional[bool] = None
+
+
+class HealthRiskResponse(BaseModel):
+    risk_level: HealthRisk
+    risk_score: float
+    aqi: float
+    location: str
+    recommendations: List[str]
+    alert_message: Optional[str] = None
 
 
 class LoginRequest(BaseModel):

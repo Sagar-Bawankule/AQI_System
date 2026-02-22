@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 
-export default function AdminLoginPage() {
+export default function LoginPage() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -42,15 +42,18 @@ export default function AdminLoginPage() {
 
             const data = await response.json();
 
-            // Check if user is admin
-            if (data.user.role !== "admin") {
-                throw new Error("Access denied. Admin privileges required.");
-            }
-
             localStorage.setItem("token", data.access_token);
             localStorage.setItem("user", JSON.stringify(data.user));
 
-            router.push("/");
+            // Dispatch event to update navbar
+            window.dispatchEvent(new Event('auth-change'));
+            window.dispatchEvent(new Event('storage'));
+
+            if (data.user.role === "admin") {
+                router.push("/admin");
+            } else {
+                router.push("/");
+            }
         } catch (err: any) {
             setError(err.message || "An error occurred");
         } finally {
@@ -184,10 +187,14 @@ export default function AdminLoginPage() {
                                     <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                                     </svg>
-                                    Sign in as Admin
+                                    Sign In
                                 </span>
                             )}
                         </button>
+
+                        <p className="text-center text-sm text-muted-foreground mt-4">
+                            Don't have an account? <Link href="/register" className="text-primary hover:underline font-medium">Register</Link>
+                        </p>
                     </form>
                 </Card>
 
