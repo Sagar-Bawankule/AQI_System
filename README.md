@@ -111,6 +111,20 @@ npm run dev
 - **Backend API**: http://localhost:8000
 - **API Docs**: http://localhost:8000/docs
 
+#### 8. Push Your Changes (Git Workflow)
+Once you've made changes to the code, you can save and push them back to your repository:
+
+```bash
+# 1. Stage all your changes
+git add .
+
+# 2. Commit your changes with a descriptive message
+git commit -m "Your commit message here"
+
+# 3. Push changes to the main branch
+git push origin main
+```
+
 ### Admin Access
 The application is fully public - all AQI data, forecasts, and health information can be accessed without login.
 
